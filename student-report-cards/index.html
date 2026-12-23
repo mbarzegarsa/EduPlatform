@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e14">
+<title>سامانه تحلیل کارنامه - ادغام کارنامه‌های دانش‌آموز</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="Vazirmatn-font-face.css"
+      onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../assets/css/edu-pages-pro.css">
+</head>
+<body>
+<div class="bg-orb"></div>
+
+<header class="site-header">
+  <div class="header-container">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-copy"></i></div>
+      <div>
+        <h1>سامانه تحلیل کارنامه‌های متوسطه دوم</h1>
+        <p class="sub">ادغام کارنامه‌های یک دانش‌آموز از چند فایل PDF (برش نیمه‌های A5 و چیدمان بر پایه A4)</p>
+      </div>
+    </div>
+    <a class="back-link" href="../"><i class="fas fa-home"></i> بازگشت به خانه</a>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="load-panel">
+    <div class="row wrap">
+      <label class="file-btn">
+        <input type="file" id="file-input" accept=".pdf,application/pdf" multiple>
+        <i class="fas fa-file-pdf"></i> انتخاب فایل‌های کارنامه تحصیلی
+      </label>
+      <button id="btn-upload"><i class="fas fa-cloud-upload-alt"></i> بررسی فایل‌های انتخابی</button>
+      <span id="loader" class="hidden"><i class="fas fa-spinner fa-spin"></i><span id="loader-text">در حال پردازش…</span></span>
+    </div>
+    <p class="hint"><i class="fas fa-circle-info"></i> هر صفحه A4 این فایل‌ها دارای دو کارنامه (نیمه بالای و پایینی) است. سیستم هر نیمهٔ کارنامه را به‌صورت دقیق برش می‌دهد و بدون بازسازی محتوای کارنامه روی برگ A4 جدید جای می‌دهد.</p>
+    <div id="msg"></div>
+  </section>
+
+  <section id="stats" class="stats hidden">
+    <div class="stat"><b id="st-files">0</b><span><i class="fas fa-file-pdf"></i>فایل پردازش‌شده</span></div>
+    <div class="stat"><b id="st-pages">0</b><span><i class="fas fa-copy"></i>صفحه (دو کارنامه در هر صفحه)</span></div>
+    <div class="stat"><b id="st-cards">0</b><span><i class="fas fa-user-graduate"></i>کتابچه کارنامه یافت‌شده</span></div>
+    <div class="stat warn"><b id="st-students">0</b><span><i class="fas fa-users"></i>دانش‌آموزان یکتای شناسایی‌شده</span></div>
+  </section>
+
+  <section id="filters" class="panel hidden">
+    <div class="row wrap">
+      <label><i class="fas fa-magnifying-glass"></i> جستجو:
+        <input type="text" id="f-q" placeholder="نام یا کد ملی…">
+      </label>
+      <label><i class="fas fa-layer-group"></i> رشته:
+        <select id="f-reshte"><option value="">همه رشته‌ها</option></select>
+      </label>
+      <label><i class="fas fa-graduation-cap"></i> پایه:
+        <select id="f-paye"><option value="">همه پایه‌ها</option></select>
+      </label>
+      <button id="btn-merge" class="secondary" disabled><i class="fas fa-copy"></i> ادغام کارنامه دانش‌آموز انتخاب‌شده</button>
+      <span id="count-view"></span>
+    </div>
+  </section>
+
+  <section id="result"></section>
+
+  <section class="panel hidden" id="preview-section">
+    <h3>مشخصات کارنامه‌های یافت‌شده برای دانش‌آموز انتخاب‌شده</h3>
+    <div class="table-scroll" id="preview"></div>
+  </section>
+
+<footer class="site-footer">
+  <div class="footer-actions">
+    <div class="system-status">
+      <div class="status-indicator">
+        <div class="status-dot online"></div>
+        <span>سیستم آماده به کار</span>
+      </div>
+      <div class="system-status">
+        <div class="status-dot online"></div>
+        <span>توسعه توسط <a href="https://t.me/mbrzgrsa" target="_blank" style="color:inherit; text-decoration: none;">mbrzgrsa</a></span>
+      </div>
+      <div class="version">نسخه ۱.۰</div>
+    </div>
+  </div>
+</footer>
+
+<script src="pdf.min.js"></script>
+<script>if(!window.pdfjsLib)document.write('<script src="https:\/\/cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"><\/script>');</script>
+<script src="pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
