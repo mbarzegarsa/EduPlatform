@@ -1,0 +1,335 @@
+@font-face {
+  font-family: "CertificateVazirmatn";
+  src: url("../../../assets/font/Vazirmatn.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CertificateVazirmatn";
+  src: url("../../../assets/font/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.certificate-preview {
+  overflow-x: auto;
+}
+
+.certificate-preview .certificate-sheet {
+  width: 288.13mm;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+  background: #fff;
+}
+
+.certificate-preview .certificate-canvas,
+body.certificate-print-output .certificate-canvas {
+  position: relative;
+  width: 288.13mm;
+  height: 191.29mm;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  font-family: "CertificateVazirmatn", Tahoma, sans-serif;
+  line-height: 1;
+  direction: rtl;
+}
+
+.certificate-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5pt solid #000;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.certificate-canvas,
+.certificate-canvas * {
+  font-family: "CertificateVazirmatn", Tahoma, sans-serif;
+}
+
+.certificate-canvas .cert-el {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+#el-republic,
+#el-ministry,
+#el-level,
+#el-title {
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+#el-republic {
+  top: 1.37mm;
+  font-size: 12pt;
+}
+
+#el-ministry {
+  top: 8.25mm;
+  font-size: 12pt;
+}
+
+#el-level {
+  top: 15.13mm;
+  font-size: 12pt;
+}
+
+#el-title {
+  top: 23.95mm;
+  font-size: 18.8pt;
+  font-weight: 700;
+}
+
+#imgshow.cert-photo,
+.cert-photo-placeholder {
+  top: 2.91mm;
+  left: 2.91mm;
+  width: 26.46mm;
+  height: 35.19mm;
+  object-fit: cover;
+  text-align: center;
+  font-size: 9pt;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#el-certno {
+  top: 38.39mm;
+  left: 3mm;
+  width: auto;
+  font-size: 12pt;
+}
+
+.cert-row-1,
+.cert-row-2,
+.cert-row-3 {
+  left: 2mm;
+  width: calc(100% - 4mm);
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  font-size: 11.2pt;
+  text-align: right;
+}
+
+.cert-row-1 {
+  top: 48.25mm;
+}
+
+.cert-row-2 {
+  top: 58.83mm;
+}
+
+.cert-row-3 {
+  top: 69.68mm;
+}
+
+.cert-grid-cell {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 1mm;
+  min-width: 0;
+  overflow: hidden;
+  align-items: center;
+  direction: rtl;
+}
+
+.cert-grid-cell .cert-label,
+.cert-grid-cell .cert-value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cert-grid-cell .cert-value,
+#certificateNumberDisplay {
+  font-weight: 700;
+}
+
+.cert-grid-cell:nth-child(1) {
+  grid-column: 1;
+}
+
+.cert-grid-cell:nth-child(2) {
+  grid-column: 2;
+}
+
+.cert-grid-cell:nth-child(3) {
+  grid-column: 3;
+}
+
+.cert-row-4 {
+  top: 81.39mm;
+  left: 0;
+  width: 100%;
+  padding: 0 2mm;
+  font-size: 11.2pt;
+  text-align: right;
+}
+
+.cert-date-label,
+.cert-purpose-label {
+  font-size: 11.2pt;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cert-date-label {
+  top: 96.4mm;
+  left: 160mm;
+  width: 125mm;
+}
+
+.cert-date-block,
+.cert-purpose-block {
+  left: 78.05mm;
+  width: 132.29mm;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.2pt;
+  text-align: center;
+  direction: rtl;
+}
+
+.cert-date-block {
+  top: 107.24mm;
+  height: 6.61mm;
+}
+
+.cert-purpose-label {
+  top: 116.25mm;
+  left: 257.71mm;
+  width: 28.84mm;
+}
+
+.cert-purpose-block {
+  top: 126.82mm;
+  height: 6.08mm;
+}
+
+.cert-footer-note {
+  top: 136.06mm;
+  left: 214.22mm;
+  width: 72.59mm;
+  font-size: 11.2pt;
+  text-align: left;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+.cert-signature {
+  top: 161.33mm;
+  left: 112.475mm;
+  width: 52mm;
+  font-size: 11.2pt;
+  text-align: center;
+}
+
+.cert-sig-title,
+.cert-sig-name {
+  font-size: 11.2pt;
+  text-align: center;
+}
+
+.cert-sig-title {
+  margin-bottom: 1.5mm;
+}
+
+#qrCode.cert-qr {
+  top: 152.66mm;
+  left: 244.21mm;
+  width: 31.75mm;
+  height: 31.75mm;
+  image-rendering: pixelated;
+}
+
+#validityWarning {
+  position: absolute;
+  top: 180.46mm;
+  left: 3.29mm;
+  width: 106.33mm;
+  height: 4.83mm;
+  margin: 0;
+  padding: 0;
+  transform: rotate(-90deg) scaleY(0.762);
+  transform-origin: left top;
+  color: #f00;
+  font-size: 11.5pt;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+@page certificate-output-page {
+  size: A3 portrait;
+  margin: 0;
+}
+
+@page certificate-output-a4-page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body.certificate-print-output {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  body.certificate-print-output .certificate-sheet {
+    position: relative;
+    page: certificate-output-page;
+    width: 297mm;
+    height: 420mm;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  body.certificate-print-output.print-a4p .certificate-sheet {
+    page: certificate-output-a4-page;
+    width: 210mm;
+    height: 148.5mm;
+  }
+
+  body.certificate-print-output .certificate-canvas {
+    position: absolute;
+    top: 4.5mm;
+    left: 4.37mm;
+  }
+
+  body.certificate-print-output.print-a4p .certificate-canvas {
+    left: 3.09mm;
+    transform: scale(0.7071);
+    transform-origin: top left;
+  }
+}
