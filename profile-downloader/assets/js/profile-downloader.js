@@ -2,7 +2,7 @@
 // بعد از Deploy، URL workers.dev را اینجا بگذار:
 //   const SIDA_WORKER_URL = 'https://eduplatform-sida-proxy.<subdomain>.workers.dev';
 // خالی = حالت لوکال با proxy.php (PHP).
-const SIDA_WORKER_URL = 'https://sida.mbsa1376.workers.dev';
+const SIDA_WORKER_URL = 'https://physics-edu.ir/proxy.php';
 
 function buildSidaDirectUrl(code, province, area, school) {
     const fileCode = String(code ?? '').replace(/^0+/, '') || '0';
@@ -986,7 +986,7 @@ initCache() {
             const area = document.getElementById('areaCode')?.value || '1670';
             const school = document.getElementById('schoolCode')?.value || '54130808';
             // پیش‌نمایش <img> نیاز به CORS ندارد؛ مستقیم سیدا همیشه کار می‌کند.
-            if (SIDA_WORKER_URL) return buildSidaDirectUrl(student.nationalCode, province, area, school);
+            if (SIDA_WORKER_URL) return buildSidaProxyUrl(student.nationalCode, province, area, school);
             return buildSidaProxyUrl(student.nationalCode, province, area, school);
         }
         return null;
