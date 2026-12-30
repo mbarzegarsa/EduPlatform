@@ -1402,8 +1402,8 @@ initCache() {
     }
 
     generateSeatLayout() {
-        const rows = Math.max(1, Math.min(100, parseInt(document.getElementById('layoutRows')?.value) || 5));
-        const columns = Math.max(1, Math.min(100, parseInt(document.getElementById('layoutColumns')?.value) || 6));
+        const rows = Math.max(1, parseInt(document.getElementById('layoutRows')?.value, 10) || 5);
+        const columns = Math.max(1, parseInt(document.getElementById('layoutColumns')?.value, 10) || 6);
         const seatType = document.getElementById('layoutSeatType')?.value || 'single';
         const existing = new Map(this.layoutSeats.map(seat => [`${seat.row}-${seat.col}`, seat]));
         const seats = [];
