@@ -74,10 +74,6 @@
                     <i class="fas fa-print"></i>
                     <span>چاپ</span>
                 </button>
-                <button class="nav-item" data-tab="help">
-                    <i class="fas fa-circle-question"></i>
-                    <span>راهنما</span>
-                </button>
             </nav>
             <div class="sidebar-footer">
                 <div class="user-profile">
@@ -243,71 +239,146 @@
                         <h2><i class="fas fa-cog"></i> قوانین شماره‌گذاری هوشمند</h2>
                         <p>تنظیمات پیشرفته برای شماره‌گذاری صندلی‌ها</p>
                     </div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">نوع شماره‌گذاری</label>
-                            <select id="numberingType" class="form-select">
-                                <option value="sequential">متوالی (۱،۲،۳،...)</option>
-                                <option value="even">فقط اعداد زوج</option>
-                                <option value="odd">فقط اعداد فرد</option>
-                                <option value="multiple">مضرب یک عدد</option>
-                                <option value="custom">بازه دلخواه</option>
-                                <option value="reverse">معکوس</option>
-                                <option value="random">تصادفی</option>
-                                <option value="roundRobin">چیدمان ترکیبی (گردشی)</option>
-                            </select>
+                    <div class="seat-designer">
+                        <div class="seat-designer-toolbar card-panel">
+                            <div class="seat-toolbar-heading">
+                                <div>
+                                    <span class="seat-step-kicker">مرحله ۱</span>
+                                    <h3>ساخت نقشهٔ صندلی‌ها</h3>
+                                </div>
+                                <p>ابعاد اتاق را مشخص کنید. در مرحلهٔ بعد فقط چند صندلی اول را تعیین می‌کنید و بقیه خودکار تکمیل می‌شوند.</p>
+                            </div>
+                            <div class="seat-layout-controls">
+                                <div class="form-group">
+                                    <label class="form-label">تعداد ردیف</label>
+                                    <input type="number" id="layoutRows" class="form-input" value="5" min="1" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">تعداد ستون</label>
+                                    <input type="number" id="layoutColumns" class="form-input" value="6" min="1" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">نوع جایگاه</label>
+                                    <select id="layoutSeatType" class="form-select">
+                                        <option value="single">صندلی تک‌نفره</option>
+                                        <option value="double">میز دو نفره</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">جهت شماره‌گذاری</label>
+                                    <select id="layoutDirection" class="form-select">
+                                        <option value="rtlRows">ردیف به ردیف، راست به چپ</option>
+                                        <option value="ltrRows">ردیف به ردیف، چپ به راست</option>
+                                        <option value="rtlColumns">ستون به ستون، بالا به پایین</option>
+                                        <option value="ltrColumns">ستون به ستون، پایین به بالا</option>
+                                        <option value="snakeRtl">حلزونی راست به چپ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-outline" id="generateLayoutBtn" type="button"><i class="fas fa-border-all"></i> ساخت/بازسازی چیدمان</button>
+                                <button class="btn btn-outline" id="resetLayoutBtn" type="button"><i class="fas fa-rotate-left"></i> بازنشانی طرح این بخش</button>
+                            </div>
                         </div>
-                        <div class="form-group" id="multipleInputGroup" style="display: none;">
-                            <label class="form-label">مضرب عدد</label>
-                            <input type="number" id="multipleValue" class="form-input" value="2" min="1">
-                        </div>
-                        <div class="form-group" id="customRangeGroup" style="display: none;">
-                            <label class="form-label">بازه دلخواه</label>
-                            <div class="input-group"><input type="number" id="customStart" class="form-input" value="1"><span>تا</span><input type="number" id="customEnd" class="form-input" value="100"></div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">شروع از</label>
-                            <input type="number" id="startFrom" class="form-input" value="1" min="1">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">گام</label>
-                            <input type="number" id="stepValue" class="form-input" value="1" min="1">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">پیشوند</label>
-                            <input type="text" id="numberPrefix" class="form-input" placeholder="مثال: صندلی شماره">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">پسوند</label>
-                            <input type="text" id="numberSuffix" class="form-input" placeholder="مثال: (سمت راست)">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">ترتیب</label>
-                            <select id="sortOrder" class="form-select">
-                                <option value="original">همان ترتیب Excel</option>
-                                <option value="lastName">بر اساس نام خانوادگی</option>
-                                <option value="firstName">بر اساس نام</option>
-                                <option value="byNumber">بر اساس شماره صندلی</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">فیلتر کلاس</label>
-                            <select id="classFilter" class="form-select"><option value="all">همه کلاس‌ها</option></select>
-                        </div>
-                    </div>
-                    
-                    <div class="info-card" id="roundRobinInfo" style="display: none;">
-                        <i class="fas fa-info-circle"></i>
-                        <div>چیدمان ترکیبی: دانش‌آموزان به صورت گردشی بین کلاس‌ها پخش می‌شوند.</div>
-                    </div>
 
-                    <div class="info-card">
-                        <i class="fas fa-chart-line"></i>
-                        <div><strong>نمونه:</strong> <span id="sampleNumbering">۱ ، ۲ ، ۳ ، ۴ ، ۵</span></div>
+                        <div class="seat-designer-workspace">
+                            <aside class="seat-assignment-panel card-panel">
+                                <div class="seat-workflow-steps">
+                                    <div class="seat-workflow-step active" data-seat-step="layout"><b>۱</b><span>ساخت نقشه</span></div>
+                                    <div class="seat-workflow-step" data-seat-step="pattern"><b>۲</b><span>الگوی کلاس‌ها</span></div>
+                                    <div class="seat-workflow-step" data-seat-step="fill"><b>۳</b><span>تکمیل خودکار</span></div>
+                                </div>
+
+                                <h3 class="panel-title"><i class="fas fa-layer-group"></i> ۱. چند صندلی اول را به کلاس‌ها اختصاص دهید</h3>
+                                <p class="seat-panel-help">روی صندلی‌ها کلیک کنید تا انتخاب شوند؛ سپس کلاس را اضافه کنید. ترتیب انتخاب همان الگوی تکرار خواهد بود.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">کلاس برای صندلی‌های انتخاب‌شده</label>
+                                    <select id="seatStudentClassFilter" class="form-select"><option value="all">کلاس را انتخاب کنید</option></select>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="assignClassToSeatsBtn" style="width:100%;">
+                                    <i class="fas fa-plus"></i> افزودن به الگوی شروع
+                                </button>
+
+                                <div class="pattern-preview">
+                                    <div class="pattern-preview-header">
+                                        <span>الگوی شناسایی‌شده</span>
+                                        <button type="button" id="clearPatternBtn">پاک کردن الگو</button>
+                                    </div>
+                                    <div class="pattern-chip-list" id="seatPatternPreview">
+                                        <span class="pattern-empty">هنوز الگویی ساخته نشده است</span>
+                                    </div>
+                                </div>
+
+                                <div class="seat-number-rule-info">
+                                    <i class="fas fa-circle-info"></i>
+                                    <div>
+                                        <strong>شماره هر نفر منطبق بر شماره صندلی است</strong>
+                                        <span>نفر اول مسیر شماره ۱، نفر دوم شماره ۲ و به همین ترتیب تا پایان اتاق شماره‌گذاری می‌شوند.</span>
+                                    </div>
+                                </div>
+
+                                <fieldset class="seat-fill-policy">
+                                    <legend>۲. رفتار صندلی‌های پایانی</legend>
+                                    <label>
+                                        <input type="radio" name="seatFillPolicy" value="avoidAdjacent" checked>
+                                        <span>
+                                            <strong>جلوگیری از هم‌کلاسی‌های کنار هم</strong>
+                                            <small>پیشنهاد شده: کلاس‌ها در کل اتاق کاملاً پخش می‌شوند؛ اگر تعداد یکی تمام شد، بقیه پر می‌شوند.</small>
+                                        </span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="seatFillPolicy" value="strictPattern">
+                                        <span>
+                                            <strong>حفظ الگوی دقیق و خالی‌ماندن اضافه‌ها</strong>
+                                            <small>صندلی‌های پایان ردیف خالی می‌مانند تا الگوی کلاس‌ها حفظ شود.</small>
+                                        </span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="seatFillPolicy" value="compress">
+                                        <span>
+                                            <strong>پر کردن تمام صندلی‌ها</strong>
+                                            <small>همهٔ دانش‌آموزان جای می‌گیرند؛ الگو فقط برای ترتیب شروع استفاده می‌شود.</small>
+                                        </span>
+                                    </label>
+                                </fieldset>
+
+                                <div class="seat-auto-summary" id="seatAutoSummary">
+                                    کلاس‌ها خوانده نشده‌اند.
+                                </div>
+                                <button type="button" class="btn btn-success" id="autoFillSeatsBtn" style="width:100%;">
+                                    <i class="fas fa-wand-magic-sparkles"></i> ادامه دادن هوشمند تا انتها
+                                </button>
+                            </aside>
+
+                            <section class="seat-layout-shell card-panel">
+                                <div class="seat-layout-header">
+                                    <span><i class="fas fa-chair"></i> نقشه کلاس</span>
+                                    <span id="seatLayoutSummary">۰ صندلی فعال</span>
+                                </div>
+                                <div class="seat-layout-room">
+                                    <div class="seat-layout-board" id="seatLayoutBoard"></div>
+                                </div>
+                            </section>
+                        </div>
                     </div>
-                    
-                    <div class="button-group">
-                        <button class="btn btn-success" id="applyNumberingBtn"><i class="fas fa-check"></i> اعمال شماره‌گذاری و رفتن به طراحی</button>
+                    <div hidden aria-hidden="true">
+                        <select id="numberingType">
+                            <option value="sequential" selected>متوالی</option>
+                        </select>
+                        <input type="number" id="multipleValue" value="2">
+                        <input type="number" id="customStart" value="1">
+                        <input type="number" id="customEnd" value="100">
+                        <input type="number" id="startFrom" value="1">
+                        <input type="number" id="stepValue" value="1">
+                        <input type="text" id="numberPrefix" value="">
+                        <input type="text" id="numberSuffix" value="">
+                        <select id="sortOrder"><option value="original" selected>همان ترتیب Excel</option></select>
+                        <select id="classFilter"><option value="all" selected>همه کلاس‌ها</option></select>
+                        <span id="sampleNumbering"></span>
+                        <div id="multipleInputGroup"></div>
+                        <div id="customRangeGroup"></div>
+                        <div id="roundRobinInfo"></div>
                     </div>
                 </div>
 
@@ -632,7 +703,7 @@
                         <div class="step"><div class="step-num">۱</div><div><strong>آپلود Excel</strong><p>فایل را آپلود کرده و ستون‌ها را مشخص کنید.</p></div></div>
                         <div class="step"><div class="step-num">۲</div><div><strong>اطلاعات آموزشگاه</strong><p>کدهای استان، منطقه و آموزشگاه را وارد کنید.</p></div></div>
                         <div class="step"><div class="step-num">۳</div><div><strong>دانلود تصاویر</strong><p>روی "شروع دانلود" کلیک کنید.</p></div></div>
-                        <div class="step"><div class="step-num">۴</div><div><strong>شماره‌گذاری</strong><p>نوع شماره‌گذاری را انتخاب کنید.</p></div></div>
+                        <div class="step"><div class="step-num">۴</div><div><strong>شماره‌گذاری</strong><p>نقشه را بسازید، الگوی کلاس‌ها را تعیین و پرکردن را تأیید کنید.</p></div></div>
                         <div class="step"><div class="step-num">۵</div><div><strong>طراحی کارت</strong><p>از نوار ابزار برای تنظیمات استفاده کنید.</p></div></div>
                         <div class="step"><div class="step-num">۶</div><div><strong>چاپ</strong><p>از تب چاپ، کارت‌ها را چاپ کنید.</p></div></div>
                     </div>
@@ -687,6 +758,22 @@
         </div>
     </div>
     <div class="notification-container" id="notificationContainer"></div>
+    <div class="modal-overlay" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle" style="display:none;">
+        <div class="modal reset-confirm-modal">
+            <div class="modal-header">
+                <div class="modal-title" id="resetConfirmTitle">بازنشانی؟</div>
+                <button type="button" class="modal-close" id="resetConfirmClose" aria-label="بستن">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="reset-confirm-icon"><i class="fas fa-rotate-left"></i></div>
+                <p id="resetConfirmMessage"></p>
+            </div>
+            <div class="reset-confirm-actions">
+                <button type="button" class="btn btn-outline" id="resetConfirmCancel">انصراف</button>
+                <button type="button" class="btn btn-error" id="resetConfirmAction">بازنشانی</button>
+            </div>
+        </div>
+    </div>
 
     <script src="../assets/js/xlsx.full.min.js"></script>
     <script src="../assets/js/html2pdf.bundle.min.js"></script>

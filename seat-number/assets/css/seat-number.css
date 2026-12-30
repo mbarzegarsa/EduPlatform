@@ -12,6 +12,591 @@
  * - Vazirmatn for Persian, Inter fallback
  * ============================================================ */
 
+ .seat-designer {
+     display: grid;
+     gap: 16px;
+     margin-bottom: 20px;
+ }
+
+ .seat-designer-toolbar .form-grid {
+     margin-bottom: 12px;
+ }
+
+ .seat-toolbar-heading {
+     display: flex;
+     align-items: end;
+     justify-content: space-between;
+     gap: 18px;
+     margin-bottom: 14px;
+ }
+
+ .seat-toolbar-heading h3 {
+     font-size: 0.92rem;
+     margin-top: 2px;
+ }
+
+ .seat-toolbar-heading p {
+     max-width: 520px;
+     color: var(--text-secondary);
+     font-size: 0.76rem;
+     text-align: left;
+ }
+
+ .seat-layout-controls {
+     display: grid;
+     grid-template-columns: repeat(4, minmax(150px, 1fr));
+     gap: 12px;
+ }
+
+ .seat-step-kicker {
+     color: var(--accent);
+     font-size: 0.68rem;
+     font-weight: 700;
+ }
+
+ .seat-designer-workspace {
+     display: grid;
+     grid-template-columns: 280px minmax(0, 1fr);
+     gap: 16px;
+     align-items: start;
+ }
+
+ .seat-assignment-panel,
+ .seat-layout-shell {
+     min-height: 480px;
+ }
+
+ .seat-selection-status {
+     min-height: 74px;
+     display: flex;
+     flex-direction: column;
+     gap: 4px;
+     padding: 10px;
+     margin-bottom: 12px;
+     border: 1px solid var(--border-default);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+     color: var(--text-secondary);
+     font-size: 0.78rem;
+ }
+
+ .seat-selection-status strong {
+     color: var(--text-primary);
+ }
+
+ .seat-toggle-status {
+     margin-top: 4px;
+     align-self: flex-start;
+     border: 1px solid var(--border-default);
+     border-radius: var(--radius-pill);
+     background: transparent;
+     color: var(--accent);
+     cursor: pointer;
+     padding: 4px 8px;
+     font-size: 0.72rem;
+ }
+
+ .student-search-wrap {
+     margin-bottom: 8px;
+ }
+
+ .student-seat-list {
+     max-height: 260px;
+     overflow-y: auto;
+     display: grid;
+     gap: 6px;
+ }
+
+ .seat-student-item {
+     width: 100%;
+     border: 1px solid var(--border-subtle);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+     color: var(--text-primary);
+     padding: 9px 10px;
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     cursor: pointer;
+     text-align: right;
+ }
+
+ .seat-student-item:hover {
+     border-color: var(--accent);
+     background: var(--accent-muted);
+ }
+
+ .seat-student-item small {
+     color: var(--text-muted);
+     font-size: 0.68rem;
+ }
+
+ .seat-empty-state {
+     color: var(--text-muted);
+     text-align: center;
+     padding: 20px 8px;
+     font-size: 0.78rem;
+ }
+
+ .seat-layout-header {
+     min-height: 48px;
+     padding: 10px 14px;
+     border-bottom: 1px solid var(--border-subtle);
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     color: var(--text-secondary);
+     font-size: 0.78rem;
+ }
+
+ .seat-layout-header span:last-child {
+     color: var(--accent);
+ }
+
+ .seat-layout-room {
+     min-height: 430px;
+     overflow: auto;
+     padding: 24px;
+     background:
+         linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+         linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+         var(--bg-input);
+     background-size: 20px 20px;
+ }
+
+ .seat-layout-board {
+     min-width: 360px;
+     display: grid;
+     gap: 10px;
+     align-content: start;
+ }
+
+ .seat-layout-item {
+     position: relative;
+     min-height: 82px;
+     border: 1px solid var(--border-default);
+     border-radius: var(--radius-lg);
+     background: var(--bg-card-panel);
+     color: var(--text-primary);
+     display: grid;
+     place-items: center;
+     align-content: center;
+     gap: 2px;
+     cursor: pointer;
+     transition: 120ms ease;
+ }
+
+ .seat-layout-item:hover,
+ .seat-layout-item.selected {
+     border-color: var(--accent);
+     box-shadow: 0 0 0 2px var(--accent-muted);
+ }
+
+ .seat-layout-item.is-empty {
+     opacity: 0.38;
+     border-style: dashed;
+     background: transparent;
+ }
+
+ .seat-layout-icon {
+     color: var(--accent);
+     font-size: 1.15rem;
+ }
+
+ .seat-layout-position {
+     color: var(--text-muted);
+     font-size: 0.62rem;
+ }
+
+ .seat-layout-student {
+     max-width: 90%;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     font-size: 0.68rem;
+ }
+
+ .seat-layout-class {
+     max-width: 90%;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     color: var(--accent);
+     font-size: 0.62rem;
+     font-weight: 700;
+ }
+
+ .seat-number-review {
+     min-height: 92px;
+     margin-top: 16px;
+     display: grid;
+     grid-template-columns: 48px minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 14px;
+ }
+
+ .seat-number-review-icon {
+     width: 48px;
+     height: 48px;
+     border-radius: var(--radius-lg);
+     background: var(--accent-muted);
+     color: var(--accent);
+     display: grid;
+     place-items: center;
+     font-size: 1.1rem;
+ }
+
+ .seat-number-review-copy h3 {
+     font-size: 0.92rem;
+     margin-bottom: 3px;
+ }
+
+ .seat-number-review-copy p {
+     color: var(--text-secondary);
+     font-size: 0.78rem;
+ }
+
+ .seat-route-number {
+     position: absolute;
+     top: 5px;
+     right: 6px;
+     min-width: 22px;
+     height: 22px;
+     border-radius: 50%;
+     background: var(--accent);
+     color: #fff;
+     display: grid;
+     place-items: center;
+     font-size: 0.62rem;
+ }
+
+ .double-seat-layout .seat-layout-item {
+     min-height: 96px;
+ }
+
+ .double-seat-layout .seat-layout-item::after {
+     content: '';
+     position: absolute;
+     width: 70%;
+     height: 4px;
+     bottom: 8px;
+     border-radius: 999px;
+     background: var(--border-emphasis);
+ }
+
+ .btn.active,
+ .route-mode-active {
+     background: var(--accent-muted);
+     border-color: var(--accent);
+     color: var(--accent);
+ }
+
+ .seat-workflow-steps {
+     display: grid;
+     grid-template-columns: repeat(3, 1fr);
+     gap: 6px;
+     margin-bottom: 14px;
+ }
+
+ .seat-workflow-step {
+     min-height: 58px;
+     border: 1px solid var(--border-subtle);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+     display: grid;
+     place-items: center;
+     align-content: center;
+     gap: 3px;
+     color: var(--text-muted);
+     font-size: 0.68rem;
+ }
+
+ .seat-workflow-step b {
+     width: 22px;
+     height: 22px;
+     border-radius: 50%;
+     display: grid;
+     place-items: center;
+     background: var(--bg-elevated);
+     color: var(--text-secondary);
+ }
+
+ .seat-workflow-step.active {
+     border-color: var(--accent);
+     color: var(--text-primary);
+ }
+
+ .seat-workflow-step.active b {
+     background: var(--accent);
+     color: #fff;
+ }
+
+ .seat-panel-help {
+     color: var(--text-secondary);
+     font-size: 0.76rem;
+     line-height: 1.7;
+     margin: -4px 0 12px;
+ }
+
+ .seat-mode-switch {
+     display: grid;
+     grid-template-columns: repeat(3, 1fr);
+     gap: 6px;
+     margin-bottom: 14px;
+ }
+
+ .seat-mode-btn {
+     min-height: 58px;
+     border: 1px solid var(--border-subtle);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+     color: var(--text-secondary);
+     cursor: pointer;
+     display: grid;
+     place-items: center;
+     align-content: center;
+     gap: 5px;
+     font-size: 0.68rem;
+ }
+
+ .seat-mode-btn.active {
+     border-color: var(--accent);
+     background: var(--accent-muted);
+     color: var(--accent);
+ }
+
+ .pattern-preview {
+     margin-top: 14px;
+     padding: 10px;
+     border: 1px solid var(--border-subtle);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+ }
+
+ .pattern-preview-header {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     color: var(--text-secondary);
+     font-size: 0.72rem;
+     margin-bottom: 8px;
+ }
+
+ .pattern-preview-header button {
+     border: 0;
+     background: transparent;
+     color: var(--error-500);
+     cursor: pointer;
+     font-size: 0.68rem;
+ }
+
+ .pattern-chip-list {
+     min-height: 34px;
+     display: flex;
+     flex-wrap: wrap;
+     gap: 6px;
+ }
+
+ .pattern-chip {
+     display: inline-flex;
+     align-items: center;
+     gap: 5px;
+     min-height: 30px;
+     padding: 4px 8px;
+     border: 1px solid var(--border-default);
+     border-radius: var(--radius-pill);
+     background: var(--bg-elevated);
+     color: var(--text-primary);
+     font-size: 0.68rem;
+ }
+
+ .pattern-chip b {
+     width: 18px;
+     height: 18px;
+     display: grid;
+     place-items: center;
+     border-radius: 50%;
+     background: var(--accent);
+     color: #fff;
+     font-size: 0.58rem;
+ }
+
+ .pattern-empty {
+     color: var(--text-muted);
+     font-size: 0.72rem;
+ }
+
+ .seat-number-rule-info {
+     display: grid;
+     grid-template-columns: 24px minmax(0, 1fr);
+     gap: 8px;
+     margin-top: 10px;
+     padding: 9px 10px;
+     border: 1px solid rgba(20, 184, 166, 0.22);
+     border-radius: var(--radius-base);
+     background: var(--accent-muted);
+     color: var(--text-secondary);
+ }
+
+ .seat-number-rule-info i {
+     color: var(--accent);
+     margin-top: 2px;
+ }
+
+ .seat-number-rule-info strong,
+ .seat-number-rule-info span {
+     display: block;
+ }
+
+ .seat-number-rule-info strong {
+     color: var(--text-primary);
+     font-size: 0.72rem;
+     margin-bottom: 2px;
+ }
+
+ .seat-number-rule-info span {
+     font-size: 0.66rem;
+     line-height: 1.55;
+ }
+
+ .seat-fill-policy {
+     border: 0;
+     margin-top: 14px;
+     padding: 0;
+ }
+
+ .seat-fill-policy legend {
+     margin-bottom: 8px;
+     color: var(--text-primary);
+     font-size: 0.78rem;
+     font-weight: 700;
+ }
+
+ .seat-fill-policy label {
+     display: grid;
+     grid-template-columns: 18px minmax(0, 1fr);
+     gap: 8px;
+     align-items: start;
+     padding: 8px;
+     margin-bottom: 6px;
+     border: 1px solid var(--border-subtle);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+     cursor: pointer;
+ }
+
+ .seat-fill-policy label:has(input:checked) {
+     border-color: var(--accent);
+     background: var(--accent-muted);
+ }
+
+ .seat-fill-policy input {
+     margin-top: 3px;
+     accent-color: var(--accent);
+ }
+
+ .seat-fill-policy strong,
+ .seat-fill-policy small {
+     display: block;
+ }
+
+ .seat-fill-policy strong {
+     color: var(--text-primary);
+     font-size: 0.72rem;
+ }
+
+ .seat-fill-policy small {
+     color: var(--text-secondary);
+     font-size: 0.66rem;
+     line-height: 1.55;
+     margin-top: 2px;
+ }
+
+ .seat-auto-summary {
+     margin: 12px 0 8px;
+     min-height: 48px;
+     padding: 8px 10px;
+     border-right: 3px solid var(--accent);
+     border-radius: var(--radius-base);
+     background: var(--bg-input);
+     color: var(--text-secondary);
+     font-size: 0.68rem;
+     line-height: 1.7;
+ }
+
+ .reset-confirm-modal {
+     max-width: 440px;
+ }
+
+ .reset-confirm-modal .modal-body {
+     min-height: 150px;
+     display: grid;
+     place-items: center;
+     text-align: center;
+     gap: 10px;
+ }
+
+ .reset-confirm-modal .modal-body p {
+     max-width: 350px;
+     color: var(--text-secondary);
+     line-height: 1.8;
+ }
+
+ .reset-confirm-icon {
+     width: 56px;
+     height: 56px;
+     border-radius: 50%;
+     display: grid;
+     place-items: center;
+     background: rgba(239, 68, 68, 0.12);
+     color: var(--error-500);
+     font-size: 1.25rem;
+ }
+
+ .reset-confirm-actions {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 10px;
+     padding: 0 20px 20px;
+ }
+
+ .reset-confirm-actions .btn {
+     justify-content: center;
+     width: 100%;
+ }
+
+ @media (max-width: 980px) {
+     .seat-layout-controls {
+         grid-template-columns: repeat(2, minmax(150px, 1fr));
+     }
+
+     .seat-toolbar-heading {
+         align-items: start;
+     }
+
+     .seat-designer-workspace {
+         grid-template-columns: 1fr;
+     }
+
+     .seat-assignment-panel {
+         min-height: auto;
+     }
+
+     .student-seat-list {
+         max-height: 220px;
+     }
+
+     .seat-number-review {
+         grid-template-columns: 48px minmax(0, 1fr);
+     }
+
+     .seat-number-review .btn {
+         grid-column: 1 / -1;
+         width: 100%;
+         justify-content: center;
+     }
+ }
+
 * {
     margin: 0;
     padding: 0;
@@ -1209,6 +1794,9 @@ input[type="color"] {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
 }
 
 .footer-actions {

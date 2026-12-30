@@ -23,6 +23,14 @@ class SeatNumberSystem {
         this.students = [];
         this.seatCards = [];
         this.studentImages = {};
+        this.layoutSeats = [];
+        this.selectedSeatId = null;
+        this.selectedSeatIds = new Set();
+        this.seatMode = 'class';
+        this.seatPattern = [];
+        this.designerRouteMode = false;
+        this.layoutGroupStarts = {};
+        this.pendingResetAction = null;
         this.db = null;
         this.isDownloading = false;
         this.abortController = null;
@@ -31,7 +39,8 @@ class SeatNumberSystem {
         this._downloadRunId = 0;
         this.savedImageBorderRadius = 0;
         this.currentTab = 'excel-upload';
-        this.tabOrder = ['excel-upload', 'school-info', 'download-images', 'number-rules', 'card-design', 'print', 'help'];
+        this.helpReturnTab = null;
+        this.tabOrder = ['excel-upload', 'school-info', 'download-images', 'number-rules', 'card-design', 'print'];
         
         this.init();
     }
@@ -47,6 +56,15 @@ class SeatNumberSystem {
         return text.replace(/\d+/g, (match) => this.toPersianNumber(match));
     }
 
+    escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     init() {
         this.initTabs();
         this.setupEventListeners();
@@ -55,6 +73,8 @@ class SeatNumberSystem {
         this.setupNumberingTypeListener();
         this.setupDesignerToolbar();
         this.setupRangeInputs();
+        this.setupSeatDesigner();
+        this.setupResetConfirmModal();
         this.updateLivePreview();
         this.adjustPreviewSize();
         window.addEventListener('resize', () => this.adjustPreviewSize());
@@ -326,7 +346,7 @@ class SeatNumberSystem {
         const mobileResetBtn = document.getElementById('mobileResetBtn');
         
         if (mobileHomeBtn) mobileHomeBtn.addEventListener('click', () => window.location.href = '../index.html');
-        if (mobileHelpBtn) mobileHelpBtn.addEventListener('click', () => this.activateTab('help'));
+        if (mobileHelpBtn) mobileHelpBtn.addEventListener('click', () => this.toggleHelpTab());
         if (mobileResetBtn) mobileResetBtn.addEventListener('click', () => this.resetSystem());
         
         const uploadBtn = document.getElementById('uploadExcelBtn');
@@ -382,7 +402,7 @@ class SeatNumberSystem {
         if (nextTabBtn) nextTabBtn.addEventListener('click', () => this.navigateTab(1));
 
         if (homeBtn) homeBtn.addEventListener('click', () => window.location.href = '../index.html');
-        if (helpBtn) helpBtn.addEventListener('click', () => this.activateTab('help'));
+        if (helpBtn) helpBtn.addEventListener('click', () => this.toggleHelpTab());
         if (resetBtn) resetBtn.addEventListener('click', () => this.resetSystem());
         if (gotoSchoolInfo) gotoSchoolInfo.addEventListener('click', () => this.activateTab('school-info'));
 
@@ -455,14 +475,42 @@ class SeatNumberSystem {
         this.showNotification('✅ طراحی به حالت پیش‌فرض بازنشانی شد', 'success');
     }
 
+    toggleHelpTab() {
+        if (this.currentTab === 'help') {
+            this.activateTab(this.helpReturnTab || 'print');
+            return;
+        }
+        this.activateTab('help');
+    }
+
     activateTab(tabName) {
         const tabButton = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-        if (tabButton) tabButton.click();
+        if (tabButton) {
+            tabButton.click();
+        } else {
+            const targetPane = document.getElementById(`tab-${tabName}`);
+            if (!targetPane) return;
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            targetPane.classList.add('active');
+        }
+        if (tabName === 'help' && this.currentTab !== 'help') {
+            this.helpReturnTab = this.currentTab;
+        }
         this.currentTab = tabName;
         this.updateNavigationButtons();
     }
 
     navigateTab(direction) {
+        const activeButton = document.querySelector('.nav-item.active');
+        const activeTab = activeButton?.getAttribute('data-tab');
+        this.currentTab = activeTab || this.currentTab;
+
+        if (direction === 1 && this.currentTab === 'number-rules') {
+            this.applyNumbering();
+            return;
+        }
+
         const currentIndex = this.tabOrder.indexOf(this.currentTab);
         if (currentIndex === -1) return;
 
@@ -505,7 +553,24 @@ class SeatNumberSystem {
     updateNavigationButtons() {
         const prevBtn = document.getElementById('prevTabBtn');
         const nextBtn = document.getElementById('nextTabBtn');
+        const activeButton = document.querySelector('.nav-item.active');
+        const activeTab = activeButton?.getAttribute('data-tab');
+        if (activeTab) this.currentTab = activeTab;
         const currentIndex = this.tabOrder.indexOf(this.currentTab);
+
+        if (this.currentTab === 'help') {
+            if (prevBtn) {
+                prevBtn.disabled = true;
+                prevBtn.style.opacity = '0.5';
+                prevBtn.style.cursor = 'not-allowed';
+            }
+            if (nextBtn) {
+                nextBtn.disabled = true;
+                nextBtn.style.opacity = '0.5';
+                nextBtn.style.cursor = 'not-allowed';
+            }
+            return;
+        }
 
         if (prevBtn) {
             prevBtn.disabled = currentIndex <= 0;
@@ -517,6 +582,28 @@ class SeatNumberSystem {
             nextBtn.disabled = isLast;
             nextBtn.style.opacity = isLast ? '0.5' : '1';
             nextBtn.style.cursor = isLast ? 'not-allowed' : 'pointer';
+            const nextLabels = {
+                'excel-upload': 'اطلاعات آموزشگاه',
+                'school-info': 'دانلود تصاویر',
+                'download-images': 'شماره‌گذاری',
+                'number-rules': 'طراحی کارت',
+                'card-design': 'چاپ'
+            };
+            if (this.currentTab === 'number-rules') {
+                nextBtn.classList.remove('btn-primary');
+                nextBtn.classList.add('btn-success');
+                nextBtn.innerHTML = '<i class="fas fa-check"></i> تایید و ساخت کارت‌ها';
+            } else {
+                nextBtn.classList.remove('btn-success');
+                nextBtn.classList.add('btn-primary');
+            }
+            const nextLabel = nextLabels[this.currentTab];
+            if (nextLabel && this.currentTab !== 'number-rules') {
+                nextBtn.innerHTML = `${nextLabel}<i class="fas fa-arrow-left"></i>`;
+            }
+            if (this.currentTab === 'print') {
+                nextBtn.innerHTML = 'پایان مراحل';
+            }
         }
     }
 
@@ -558,6 +645,8 @@ class SeatNumberSystem {
                 this.displayColumnSelector();
                 this.previewExcelData();
                 this.updateClassFilters();
+                this.updateSeatClassFilter();
+                this.renderSeatStudentList();
                 this.showNotification(`✅ فایل بارگذاری شد. ${this.excelData.length} رکورد`, 'success');
             } catch (error) {
                 console.error('Excel upload error:', error);
@@ -629,6 +718,8 @@ class SeatNumberSystem {
         if (totalStudents) totalStudents.innerHTML = this.toPersianNumber(this.students.length);
         
         this.updateClassFilters();
+        this.updateSeatClassFilter();
+        this.renderSeatStudentList();
         this.hydrateImagesFromCache();
         this.activateTab('school-info');
     }
@@ -667,7 +758,7 @@ class SeatNumberSystem {
         if (!this.students) return;
         const classes = [...new Set(this.students.map(s => s.className).filter(c => c))];
         
-        ['classFilter', 'downloadClassFilter'].forEach(id => {
+        ['classFilter', 'downloadClassFilter', 'seatStudentClassFilter'].forEach(id => {
             const filter = document.getElementById(id);
             if (filter) {
                 filter.innerHTML = '<option value="all">همه کلاس‌ها</option>';
@@ -1199,10 +1290,554 @@ initCache() {
         return arranged;
     }
 
+    setupResetConfirmModal() {
+        const modal = document.getElementById('resetConfirmModal');
+        const closeBtn = document.getElementById('resetConfirmClose');
+        const cancelBtn = document.getElementById('resetConfirmCancel');
+        const actionBtn = document.getElementById('resetConfirmAction');
+        if (!modal || !closeBtn || !cancelBtn || !actionBtn) return;
+
+        const close = () => {
+            modal.style.display = 'none';
+            this.pendingResetAction = null;
+        };
+        closeBtn.addEventListener('click', close);
+        cancelBtn.addEventListener('click', close);
+        modal.addEventListener('click', event => {
+            if (event.target === modal) close();
+        });
+        actionBtn.addEventListener('click', () => {
+            const action = this.pendingResetAction;
+            close();
+            if (typeof action === 'function') action();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && modal.style.display !== 'none') close();
+        });
+    }
+
+    openResetConfirm(title, message, actionLabel, action) {
+        const modal = document.getElementById('resetConfirmModal');
+        if (!modal) return;
+        document.getElementById('resetConfirmTitle').textContent = title;
+        document.getElementById('resetConfirmMessage').textContent = message;
+        document.getElementById('resetConfirmAction').textContent = actionLabel;
+        this.pendingResetAction = action;
+        modal.style.display = 'flex';
+        document.getElementById('resetConfirmCancel').focus();
+    }
+
+    requestLayoutReset() {
+        this.openResetConfirm(
+            'بازنشانی طرح این بخش؟',
+            'کل نقشهٔ صندلی‌ها، الگوی کلاس‌ها، تخصیص دانش‌آموزان و مسیرها در این بخش حذف می‌شوند. اطلاعات Excel و کارت‌ها تغییر نمی‌کنند.',
+            'بازنشانی طرح',
+            () => this.resetSeatLayout()
+        );
+    }
+
+    resetSeatLayout() {
+        document.getElementById('layoutRows').value = '5';
+        document.getElementById('layoutColumns').value = '6';
+        document.getElementById('layoutSeatType').value = 'single';
+        document.getElementById('layoutDirection').value = 'rtlRows';
+        this.layoutSeats = [];
+        this.selectedSeatId = null;
+        this.selectedSeatIds.clear();
+        this.seatPattern = [];
+        this.designerRouteMode = false;
+        this.generateSeatLayout();
+        this.showNotification('طرح چیدمان به حالت اولیه بازنشانی شد', 'success');
+    }
+
+    setupSeatDesigner() {
+        const generateBtn = document.getElementById('generateLayoutBtn');
+        const resetLayoutBtn = document.getElementById('resetLayoutBtn');
+        const classFilter = document.getElementById('seatStudentClassFilter');
+        const direction = document.getElementById('layoutDirection');
+        const assignClassBtn = document.getElementById('assignClassToSeatsBtn');
+        const autoFillBtn = document.getElementById('autoFillSeatsBtn');
+        const clearPatternBtn = document.getElementById('clearPatternBtn');
+
+        if (generateBtn) generateBtn.addEventListener('click', () => this.generateSeatLayout());
+        if (resetLayoutBtn) resetLayoutBtn.addEventListener('click', () => this.requestLayoutReset());
+        if (clearPatternBtn) clearPatternBtn.addEventListener('click', () => {
+            if (!this.seatPattern.length && !this.layoutSeats.some(seat => seat.studentId != null)) return;
+            this.openResetConfirm(
+                'پاک کردن الگوی شروع؟',
+                'فقط الگوی کلاس‌ها و تخصیص‌های دانش‌آموز حذف می‌شوند. تعداد ردیف‌ها و ستون‌ها حفظ می‌شود.',
+                'پاک کردن الگو',
+                () => {
+                    this.seatPattern = [];
+                    this.layoutSeats.forEach(seat => { seat.className = null; seat.studentId = null; });
+                    this.selectedSeatIds.clear();
+                    this.renderSeatLayout();
+                    this.showNotification('الگوی شروع پاک شد', 'success');
+                }
+            );
+        });
+        if (assignClassBtn) assignClassBtn.addEventListener('click', () => this.assignClassToSelectedSeats());
+        if (autoFillBtn) autoFillBtn.addEventListener('click', () => this.autoFillSeatsFromPattern());
+
+        if (direction) direction.addEventListener('change', () => this.renderSeatLayout());
+        document.querySelectorAll('input[name="seatFillPolicy"]').forEach(input => {
+            input.addEventListener('change', () => this.updateAutoSummary());
+        });
+
+        this.updateSeatClassFilter();
+        this.renderSeatStudentList();
+        if (this.layoutSeats.length) this.renderSeatLayout();
+        else this.generateSeatLayout();
+    }
+
+    updateSeatClassFilter() {
+        const filter = document.getElementById('seatStudentClassFilter');
+        if (!filter) return;
+        const classes = [...new Set((this.students || []).map(s => s.className).filter(Boolean))];
+        filter.innerHTML = '<option value="all">همه کلاس‌ها</option>';
+        classes.forEach(className => {
+            filter.innerHTML += `<option value="${this.escapeHtml(className)}">${this.escapeHtml(className)}</option>`;
+        });
+        if (this.layoutGroupStarts['all'] === undefined) this.layoutGroupStarts['all'] = 1;
+    }
+
+    generateSeatLayout() {
+        const rows = Math.max(1, Math.min(100, parseInt(document.getElementById('layoutRows')?.value) || 5));
+        const columns = Math.max(1, Math.min(100, parseInt(document.getElementById('layoutColumns')?.value) || 6));
+        const seatType = document.getElementById('layoutSeatType')?.value || 'single';
+        const existing = new Map(this.layoutSeats.map(seat => [`${seat.row}-${seat.col}`, seat]));
+        const seats = [];
+
+        for (let row = 1; row <= rows; row++) {
+            for (let col = 1; col <= columns; col++) {
+                const id = `${row}-${col}`;
+                const oldSeat = existing.get(id);
+                seats.push(oldSeat ? { ...oldSeat, row, col } : {
+                    id,
+                    row,
+                    col,
+                    status: 'active',
+                    studentId: null,
+                    routeOrder: null
+                });
+            }
+        }
+
+        this.layoutSeats = seats;
+        this.layoutSeatType = seatType;
+        this.selectedSeatId = null;
+        this.selectedSeatIds?.clear();
+        this.renderSeatLayout();
+        this.renderSeatStudentList();
+    }
+
+    toggleRouteMode() {
+        this.designerRouteMode = !this.designerRouteMode;
+        if (this.designerRouteMode) {
+            this.layoutSeats.forEach(seat => { if (seat.status === 'active') seat.routeOrder = null; });
+        }
+        this.updateRouteModeButton();
+        this.renderSeatLayout();
+        this.showNotification(this.designerRouteMode ? 'روی صندلی‌ها به‌ترتیب مسیر مورد نظر کلیک کنید' : 'حالت تخصیص دانش‌آموز فعال شد', 'info');
+    }
+
+    setSeatMode(mode) {
+        this.seatMode = mode;
+        document.querySelectorAll('.seat-mode-btn').forEach(button => {
+            button.classList.toggle('active', button.dataset.seatMode === mode);
+        });
+        document.getElementById('seatClassModePanel').style.display = mode === 'class' ? 'block' : 'none';
+        document.getElementById('seatStudentModePanel').style.display = mode === 'student' ? 'block' : 'none';
+        this.updateSeatSelectionStatus();
+    }
+
+    assignClassToSelectedSeats() {
+        if (!this.selectedSeatIds.size) {
+            this.showNotification('ابتدا صندلی‌های مورد نظر را انتخاب کنید', 'warning');
+            return;
+        }
+        const className = document.getElementById('seatStudentClassFilter')?.value || 'all';
+        if (className === 'all') {
+            this.showNotification('یک کلاس مشخص را انتخاب کنید', 'warning');
+            return;
+        }
+        const selectedInRouteOrder = this.getOrderedLayoutSeats()
+            .filter(seat => this.selectedSeatIds.has(seat.id));
+
+        selectedInRouteOrder.forEach(seat => {
+            seat.className = className;
+            seat.studentId = null;
+            this.seatPattern.push(className);
+        });
+        this.selectedSeatIds.clear();
+        this.renderSeatLayout();
+        this.showNotification(`کلاس «${className}» به الگوی شروع اضافه شد`, 'success');
+    }
+
+    autoFillSeatsFromPattern() {
+        if (!this.seatPattern.length) {
+            this.showNotification('ابتدا چند صندلی اول را به کلاس‌ها اختصاص دهید', 'warning');
+            return;
+        }
+
+        const policyInput = document.querySelector('input[name="seatFillPolicy"]:checked');
+        const policy = policyInput?.value || 'avoidAdjacent';
+        const patternClasses = [...this.seatPattern];
+        const patternClassSet = new Set(patternClasses);
+        const includedStudents = (this.students || []).filter(student =>
+            patternClassSet.has(student.className || 'بدون کلاس')
+        );
+        const totalStudents = includedStudents.length;
+        const columns = Math.max(1, parseInt(document.getElementById('layoutColumns')?.value) || 6);
+        const requiredRows = Math.max(
+            parseInt(document.getElementById('layoutRows')?.value) || 1,
+            Math.ceil(totalStudents / columns)
+        );
+
+        document.getElementById('layoutRows').value = requiredRows;
+        this.generateSeatLayout(false);
+        this.layoutSeats.forEach(seat => {
+            seat.status = 'active';
+            seat.studentId = null;
+            seat.className = null;
+        });
+
+        const studentsByClass = {};
+        includedStudents.forEach(student => {
+            const className = student.className || 'بدون کلاس';
+            if (!studentsByClass[className]) studentsByClass[className] = [];
+            studentsByClass[className].push(student);
+        });
+
+        const activeSeats = this.getOrderedLayoutSeats().filter(seat => seat.status === 'active');
+        let patternIndex = 0;
+        let previousClass = null;
+        let filledCount = 0;
+
+        activeSeats.forEach((seat, positionIndex) => {
+            seat.routeNumber = positionIndex + 1;
+            if (policy === 'strictPattern') {
+                let patternClass = patternClasses[patternIndex % patternClasses.length];
+                let patternAttempts = 0;
+                while ((!studentsByClass[patternClass]?.length) && patternAttempts < patternClasses.length) {
+                    patternIndex++;
+                    patternClass = patternClasses[patternIndex % patternClasses.length];
+                    patternAttempts++;
+                }
+                if (studentsByClass[patternClass]?.length) {
+                    seat.className = patternClass;
+                    seat.studentId = studentsByClass[patternClass].shift().id;
+                    previousClass = patternClass;
+                    patternIndex++;
+                    filledCount++;
+                } else {
+                    seat.className = null;
+                    seat.studentId = null;
+                    seat.status = 'empty';
+                }
+                return;
+            }
+
+            const candidates = patternClasses.filter((className, index) =>
+                studentsByClass[className]?.length &&
+                (policy !== 'avoidAdjacent' || className !== previousClass)
+            );
+
+            let chosenClass = null;
+            if (candidates.length) {
+                const start = patternIndex % patternClasses.length;
+                chosenClass = candidates.find(className =>
+                    patternClasses.indexOf(className, start) >= 0
+                ) || candidates[0];
+            }
+
+            if (chosenClass) {
+                seat.className = chosenClass;
+                seat.studentId = studentsByClass[chosenClass].shift().id;
+                previousClass = chosenClass;
+                patternIndex = (patternClasses.indexOf(chosenClass, patternIndex) + 1) % patternClasses.length;
+                filledCount++;
+            } else {
+                seat.status = 'empty';
+                seat.className = null;
+                seat.studentId = null;
+            }
+        });
+
+        this.renderSeatLayout();
+        this.updateAutoSummary();
+        if (filledCount) {
+            const patternClassSet = new Set(patternClasses);
+            const includedCount = (this.students || []).filter(student =>
+                patternClassSet.has(student.className || 'بدون کلاس')
+            ).length;
+            const remaining = includedCount - filledCount;
+            const capacityNote = remaining > 0
+                ? `؛ ${this.toPersianNumber(remaining)} نفر بدون صندلی باقی ماندند`
+                : `؛ همهٔ ${this.toPersianNumber(includedCount)} دانش‌آموز الگو جاگذاری شدند`;
+            this.showNotification(`✅ ${this.toPersianNumber(filledCount)} صندلی پر شد${capacityNote}`, 'success');
+        }
+    }
+
+    updateSeatSelectionStatus() {
+        const status = document.getElementById('seatSelectedCount');
+        if (status) status.textContent = `${this.toPersianNumber(this.selectedSeatIds.size)} صندلی انتخاب‌شده`;
+    }
+
+    updateRouteModeButton() {
+        const routeBtn = document.getElementById('routeModeBtn');
+        if (!routeBtn) return;
+        routeBtn.classList.toggle('active', this.designerRouteMode);
+        routeBtn.innerHTML = this.designerRouteMode
+            ? '<i class="fas fa-check"></i> پایان تعیین مسیر'
+            : '<i class="fas fa-route"></i> تعیین مسیر دستی';
+    }
+
+    getOrderedLayoutSeats() {
+        const direction = document.getElementById('layoutDirection')?.value || 'rtlRows';
+        if (direction === 'custom') {
+            return this.layoutSeats
+                .filter(seat => seat.status === 'active')
+                .sort((a, b) => (a.routeOrder || 999999) - (b.routeOrder || 999999));
+        }
+
+        const active = this.layoutSeats.filter(seat => seat.status === 'active');
+        if (direction === 'ltrRows') return [...active].sort((a, b) => a.row - b.row || a.col - b.col);
+        if (direction === 'rtlRows') return [...active].sort((a, b) => a.row - b.row || b.col - a.col);
+        if (direction === 'rtlColumns') return [...active].sort((a, b) => a.col - b.col || a.row - b.row);
+        if (direction === 'ltrColumns') return [...active].sort((a, b) => a.col - b.col || b.row - a.row);
+        if (direction === 'snakeRtl') {
+            return [...active].sort((a, b) => a.row - b.row || (a.row % 2 === 1 ? b.col - a.col : a.col - b.col));
+        }
+        return active;
+    }
+
+    renderSeatLayout() {
+        const board = document.getElementById('seatLayoutBoard');
+        if (!board) return;
+        const rows = parseInt(document.getElementById('layoutRows')?.value) || 5;
+        const columns = parseInt(document.getElementById('layoutColumns')?.value) || 6;
+        board.style.gridTemplateColumns = `repeat(${columns}, minmax(54px, 1fr))`;
+        board.classList.toggle('double-seat-layout', this.layoutSeatType === 'double');
+
+        const routeSeatIds = new Map();
+        this.getOrderedLayoutSeats().forEach((seat, index) => routeSeatIds.set(seat.id, index + 1));
+
+        board.innerHTML = this.layoutSeats.map(seat => {
+            const student = seat.studentId != null ? this.students.find(s => s.id === seat.studentId) : null;
+            const selected = this.selectedSeatIds.has(seat.id) ? ' selected' : '';
+            const inactive = seat.status !== 'active' ? ' is-empty' : '';
+            const routeNumber = seat.routeNumber || routeSeatIds.get(seat.id);
+            const studentLabel = student ? `${student.firstName || ''} ${student.lastName || ''}`.trim() : 'خالی';
+            const classLabel = seat.className ? `<span class="seat-layout-class">${this.escapeHtml(seat.className)}</span>` : '';
+            return `
+                <button type="button" class="seat-layout-item${selected}${inactive}" data-seat-id="${seat.id}" title="ردیف ${seat.row}، ستون ${seat.col}">
+                    ${routeNumber ? `<span class="seat-route-number">${this.toPersianNumber(routeNumber)}</span>` : ''}
+                    <i class="fas fa-chair seat-layout-icon"></i>
+                    <span class="seat-layout-position">${this.toPersianNumber(seat.row)}-${this.toPersianNumber(seat.col)}</span>
+                    <span class="seat-layout-student">${this.escapeHtml(studentLabel)}</span>
+                    ${classLabel}
+                </button>
+            `;
+        }).join('');
+
+        board.querySelectorAll('.seat-layout-item').forEach(button => {
+            button.addEventListener('click', () => this.handleSeatClick(button.dataset.seatId));
+        });
+
+        const activeCount = this.layoutSeats.filter(seat => seat.status === 'active').length;
+        const summary = document.getElementById('seatLayoutSummary');
+        if (summary) summary.textContent = `${this.toPersianNumber(activeCount)} صندلی فعال`;
+        this.updateSeatWorkflowSummary();
+        this.updatePatternPreview();
+        this.updateAutoSummary();
+    }
+
+    updatePatternPreview() {
+        const preview = document.getElementById('seatPatternPreview');
+        if (!preview) return;
+        if (!this.seatPattern.length) {
+            preview.innerHTML = '<span class="pattern-empty">هنوز الگویی ساخته نشده است</span>';
+            return;
+        }
+        preview.innerHTML = this.seatPattern.map((className, index) =>
+            `<span class="pattern-chip"><b>${this.toPersianNumber(index + 1)}</b>${this.escapeHtml(className)}</span>`
+        ).join('');
+    }
+
+    updateAutoSummary() {
+        const summary = document.getElementById('seatAutoSummary');
+        if (!summary) return;
+        const classCounts = {};
+        (this.students || []).forEach(student => {
+            const className = student.className || 'بدون کلاس';
+            classCounts[className] = (classCounts[className] || 0) + 1;
+        });
+
+        const parts = Object.entries(classCounts).map(([className, count]) =>
+            `${className}: ${this.toPersianNumber(count)} نفر`
+        );
+        const patternSet = new Set(this.seatPattern);
+        const excluded = Object.entries(classCounts).filter(([className]) =>
+            !patternSet.has(className)
+        );
+        if (!parts.length) {
+            summary.textContent = 'ابتدا فایل Excel را کامل کنید.';
+        } else if (!this.seatPattern.length) {
+            summary.textContent = `دانش‌آموزان شناسایی شدند — ${parts.join(' | ')}`;
+        } else {
+            const excludedText = excluded.length
+                ? ` | خارج الگو و بدون جایگذاری: ${excluded.map(([name, count]) => `${name} (${this.toPersianNumber(count)} نفر)`).join('، ')}`
+                : '';
+            summary.textContent = `الگو: ${this.seatPattern.map(name => name).join(' ← ')} | ${parts.join(' | ')}${excludedText}`;
+        }
+    }
+
+    updateSeatWorkflowSummary() {
+        const patternedCount = this.layoutSeats.filter(seat =>
+            seat.status === 'active' && seat.className
+        ).length;
+        const filledCount = this.layoutSeats.filter(seat =>
+            seat.status === 'active' && seat.studentId != null
+        ).length;
+        const reviewText = document.getElementById('seatNumberReviewText');
+        if (reviewText) {
+            if (!patternedCount) {
+                reviewText.textContent = 'ابتدا چند صندلی را انتخاب کنید و یک کلاس به آن‌ها اختصاص دهید.';
+            } else if (!filledCount) {
+                reviewText.textContent = `${this.toPersianNumber(patternedCount)} صندلی دارای الگو هستند. حالا پرکردن خودکار را اجرا کنید.`;
+            } else {
+                reviewText.textContent = `${this.toPersianNumber(filledCount)} صندلی پر شده است. می‌توانید کارت‌ها را تأیید کنید.`;
+            }
+        }
+
+        document.querySelectorAll('[data-seat-step]').forEach(step => step.classList.remove('active'));
+        const stage = !patternedCount ? 'layout' : (!filledCount ? 'pattern' : 'fill');
+        document.querySelector(`[data-seat-step="${stage}"]`)?.classList.add('active');
+    }
+
+    handleSeatClick(seatId) {
+        const seat = this.layoutSeats.find(item => item.id === seatId);
+        if (!seat) return;
+
+        this.selectedSeatId = seatId;
+        if (this.selectedSeatIds.has(seatId)) this.selectedSeatIds.delete(seatId);
+        else this.selectedSeatIds.add(seatId);
+        this.renderSeatLayout();
+    }
+
+    toggleSelectedSeatStatus() {
+        const seat = this.layoutSeats.find(item => item.id === this.selectedSeatId);
+        if (!seat) return;
+        seat.status = seat.status === 'active' ? 'empty' : 'active';
+        if (seat.status === 'empty') seat.studentId = null;
+        this.handleSeatClick(seat.id);
+    }
+
+    renderSeatStudentList() {
+        const list = document.getElementById('seatStudentList');
+        if (!list) return;
+        const search = (document.getElementById('seatStudentSearch')?.value || '').trim();
+        const filter = document.getElementById('seatStudentClassFilter')?.value || 'all';
+        let students = [...(this.students || [])];
+        if (filter !== 'all') students = students.filter(student => student.className === filter);
+        if (search) students = students.filter(student => `${student.firstName || ''} ${student.lastName || ''}`.toLocaleLowerCase('fa').includes(search.toLocaleLowerCase('fa')));
+
+        list.innerHTML = students.length ? students.map(student => `
+            <button type="button" class="seat-student-item" data-student-id="${student.id}">
+                <span>${this.escapeHtml(`${student.firstName || ''} ${student.lastName || ''}`.trim() || 'بدون نام')}</span>
+                <small>${this.escapeHtml(student.className || 'بدون کلاس')}</small>
+            </button>
+        `).join('') : '<div class="seat-empty-state">دانش‌آموزی یافت نشد</div>';
+
+        list.querySelectorAll('.seat-student-item').forEach(button => {
+            button.addEventListener('click', () => this.assignStudentToSelectedSeat(parseInt(button.dataset.studentId)));
+        });
+    }
+
+    assignStudentToSelectedSeat(studentId) {
+        if (!this.selectedSeatId) {
+            this.showNotification('ابتدا صندلی مورد نظر را انتخاب کنید', 'warning');
+            return;
+        }
+        const seat = this.layoutSeats.find(item => item.id === this.selectedSeatId);
+        if (!seat || seat.status !== 'active') {
+            this.showNotification('این صندلی فعال نیست', 'warning');
+            return;
+        }
+        this.layoutSeats.forEach(item => { if (item.studentId === studentId) item.studentId = null; });
+        seat.studentId = studentId;
+        this.handleSeatClick(seat.id);
+    }
+
+    removeSelectedSeatAssignment() {
+        const seat = this.layoutSeats.find(item => item.id === this.selectedSeatId);
+        if (!seat) {
+            this.showNotification('ابتدا صندلی را انتخاب کنید', 'warning');
+            return;
+        }
+        seat.studentId = null;
+        this.handleSeatClick(seat.id);
+    }
+
+    saveSelectedGroupStart() {
+        const filter = document.getElementById('seatStudentClassFilter')?.value || 'all';
+        const start = parseInt(document.getElementById('seatGroupStart')?.value) || 1;
+        this.layoutGroupStarts[filter] = start;
+    }
+
     applyNumbering() {
         if (!this.students || !this.students.length) {
             this.showNotification('❌ ابتدا فایل Excel را آپلود کنید', 'warning');
             this.activateTab('excel-upload');
+            return;
+        }
+
+        if (this.seatPattern && this.seatPattern.length) {
+            const patternSet = new Set(this.seatPattern);
+            const includedCount = (this.students || []).filter(student =>
+                patternSet.has(student.className || 'بدون کلاس')
+            ).length;
+            const currentlyAssigned = this.layoutSeats.filter(seat =>
+                seat.status === 'active' && seat.studentId != null
+            ).length;
+            if (currentlyAssigned !== includedCount) {
+                this.autoFillSeatsFromPattern();
+            }
+        }
+
+        const orderedActiveSeats = this.layoutSeats.length
+            ? this.getOrderedLayoutSeats()
+            : [];
+        orderedActiveSeats.forEach((seat, positionIndex) => {
+            if (!seat.routeNumber) seat.routeNumber = positionIndex + 1;
+        });
+        const assignedSeats = orderedActiveSeats.filter(seat =>
+            seat.status === 'active' && seat.studentId != null
+        );
+
+        if (assignedSeats.length) {
+            const prefix = document.getElementById('numberPrefix')?.value || '';
+            const suffix = document.getElementById('numberSuffix')?.value || '';
+            this.seatCards = assignedSeats.map((seat, positionIndex) => {
+                const student = this.students.find(item => item.id === seat.studentId);
+                if (!student) return null;
+                const rawNumber = seat.routeNumber || (positionIndex + 1);
+                return {
+                    student,
+                    rawNumber,
+                    displayNumber: `${prefix}${this.toPersianNumber(rawNumber)}${suffix}`,
+                    seatId: seat.id,
+                    row: seat.row,
+                    col: seat.col
+                };
+            }).filter(Boolean);
+
+            this.renderSeatLayout();
+            this.showNotification(`✅ ${this.seatCards.length} صندلی شماره‌گذاری شد`, 'success');
+            this.updatePrintStats();
+            this.updateLivePreview();
+            this.activateTab('card-design');
             return;
         }
         
@@ -1574,13 +2209,27 @@ initCache() {
     }
 
     resetSystem() {
-        if (confirm('آیا از شروع مجدد اطمینان دارید؟ تمام اطلاعات پاک خواهد شد.')) {
+        this.openResetConfirm(
+            'شروع مجدد کل سیستم؟',
+            'فایل Excel، اطلاعات دانش‌آموزان، نقشه صندلی‌ها و کارت‌های ساخته‌شده حذف می‌شوند.',
+            'شروع مجدد کل سیستم',
+            () => this.performSystemReset()
+        );
+    }
+
+    performSystemReset() {
             this.excelData = null;
             this.excelHeaders = [];
             this.columnMappings = { nationalCode: null, firstName: null, lastName: null, className: null };
             this.students = [];
             this.seatCards = [];
             this.studentImages = {};
+            this.layoutSeats = [];
+            this.selectedSeatId = null;
+            this.selectedSeatIds.clear();
+            this.seatPattern = [];
+            this.designerRouteMode = false;
+            this.layoutGroupStarts = {};
             this._attemptedCodes = new Set();
             this._stoppedByUser = false;
             if (this.abortController) {
@@ -1605,10 +2254,12 @@ initCache() {
             if (columnSelector) columnSelector.style.display = 'none';
             if (excelPreview) excelPreview.style.display = 'none';
             if (livePreview) livePreview.innerHTML = '<div class="empty-preview"><i class="fas fa-chair"></i><p>لطفاً ابتدا شماره‌گذاری را اعمال کنید</p></div>';
+            if (document.getElementById('seatLayoutBoard')) {
+                this.generateSeatLayout();
+            }
             
             this.activateTab('excel-upload');
             this.showNotification('✅ سیستم ریست شد', 'success');
-        }
     }
 
     saveToStorage() {
@@ -1623,6 +2274,13 @@ initCache() {
             numberSuffix: document.getElementById('numberSuffix')?.value || '',
             sortOrder: document.getElementById('sortOrder')?.value || 'original',
             printMargin: document.getElementById('printMargin')?.value || '5',
+            layoutRows: document.getElementById('layoutRows')?.value || '5',
+            layoutColumns: document.getElementById('layoutColumns')?.value || '6',
+            layoutSeatType: document.getElementById('layoutSeatType')?.value || 'single',
+            layoutDirection: document.getElementById('layoutDirection')?.value || 'rtlRows',
+            layoutSeats: this.layoutSeats,
+            seatPattern: this.seatPattern,
+            layoutGroupStarts: this.layoutGroupStarts,
             
             showSeatNumber: document.getElementById('showSeatNumber')?.checked ?? true,
             showStudentPhoto: document.getElementById('showStudentPhoto')?.checked ?? true,
@@ -1676,6 +2334,13 @@ initCache() {
                     if (numEl && typeof value === 'number') numEl.value = value;
                     else if (numEl && !isNaN(parseInt(value))) numEl.value = parseInt(value);
                 });
+
+                if (Array.isArray(data.layoutSeats)) this.layoutSeats = data.layoutSeats;
+                if (Array.isArray(data.seatPattern)) this.seatPattern = data.seatPattern;
+                if (data.layoutGroupStarts && typeof data.layoutGroupStarts === 'object') {
+                    this.layoutGroupStarts = data.layoutGroupStarts;
+                }
+                this.layoutSeatType = data.layoutSeatType || 'single';
                 
                 const savedBorderRadius = data.imageBorderRadius;
                 if (savedBorderRadius && savedBorderRadius !== 999) {
