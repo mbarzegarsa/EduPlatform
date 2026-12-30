@@ -890,19 +890,20 @@ function setLoader(on) {
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById("file-input");
+  const folderInput = document.getElementById("folder-input");
   const uploadBtn = document.getElementById("btn-upload");
   const mergeBtn = document.getElementById("btn-merge");
   const searchInput = document.getElementById("f-q");
   const reshteSel = document.getElementById("f-reshte");
   const payeSel = document.getElementById("f-paye");
 
-  uploadBtn.addEventListener("click", async () => {
-    const files = [...fileInput.files].filter(f => f.name.toLowerCase().endsWith(".pdf"));
-    if (!files.length) { showMsg("فایل PDF انتخاب نشده است.", false); return; }
+  async function runUpload(files) {
+    const pdfs = [...files].filter(f => f.name.toLowerCase().endsWith(".pdf"));
+    if (!pdfs.length) { showMsg("فایل PDF انتخاب نشده است.", false); return; }
     showMsg("");
     setLoader(true);
     try {
-      await processFiles(files);
+      await processFiles(pdfs);
       selectedKeys.clear();
       currentFilters = { q: "", reshte: "", paye: "" };
       if (searchInput) searchInput.value = "";
@@ -916,7 +917,17 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally {
       setLoader(false);
     }
+  }
+
+  uploadBtn.addEventListener("click", async () => {
+    await runUpload([...fileInput.files]);
   });
+
+  if (folderInput) {
+    folderInput.addEventListener("change", e => {
+      runUpload([...folderInput.files]);
+    });
+  }
 
   mergeBtn.addEventListener("click", mergeStudent);
   if (searchInput) searchInput.addEventListener("input", () => { currentFilters.q = searchInput.value; renderStudents(); });
