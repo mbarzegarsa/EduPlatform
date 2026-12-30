@@ -1,0 +1,131 @@
+@media screen {
+  button.btn,
+  .btn,
+  .btn-ext,
+  .file-btn,
+  button.secondary {
+    min-height: 40px !important;
+    padding: 9px 14px !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transform: none !important;
+  }
+
+  .btn-primary,
+  .btn-ext-primary,
+  button#btn-upload {
+    border: 1px solid var(--primary) !important;
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+  }
+
+  .btn-primary:hover:not(:disabled),
+  .btn-ext-primary:hover:not(:disabled),
+  button#btn-upload:hover:not(:disabled) {
+    border-color: var(--primary-hover) !important;
+    background: var(--primary-hover) !important;
+    color: #FFFFFF !important;
+  }
+
+  .btn-outline,
+  .btn-success,
+  .btn-ext-secondary,
+  button.secondary,
+  .file-btn,
+  .file-btn.alt {
+    border: 1px solid var(--border-strong) !important;
+    background: var(--bg-surface3) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .btn-outline:hover:not(:disabled),
+  .btn-success:hover:not(:disabled),
+  .btn-ext-secondary:hover,
+  button.secondary:hover:not(:disabled),
+  .file-btn:hover,
+  .file-btn.alt:hover {
+    border-color: var(--primary-light) !important;
+    background: var(--bg-surface2) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .btn-error,
+  button.btn-error {
+    border: 1px solid var(--danger-text) !important;
+    background: var(--danger-bg) !important;
+    color: var(--danger-text) !important;
+  }
+
+  .btn-error:hover:not(:disabled),
+  button.btn-error:hover:not(:disabled) {
+    border-color: var(--danger-text) !important;
+    background: var(--danger-bg) !important;
+    color: var(--danger-text) !important;
+  }
+
+  .mobile-menu-btn,
+  .mobile-top-btn,
+  .mobile-new-btn {
+    display: grid !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    flex: 0 0 40px !important;
+    place-items: center !important;
+    padding: 0 !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 8px !important;
+    background: var(--bg-surface3) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-menu-btn:hover,
+  .mobile-top-btn:hover {
+    border-color: var(--primary-light) !important;
+    background: var(--bg-surface2) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .mobile-menu-btn.active {
+    border-color: var(--border-strong) !important;
+    background: var(--bg-surface3) !important;
+    color: var(--primary-light) !important;
+  }
+
+  .mobile-new-btn {
+    border-color: var(--primary) !important;
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+  }
+
+  .mobile-new-btn:hover {
+    border-color: var(--primary-hover) !important;
+    background: var(--primary-hover) !important;
+    color: #FFFFFF !important;
+  }
+
+  .back-link {
+    border-color: var(--border-strong) !important;
+    background: var(--bg-surface3) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .back-link:hover {
+    border-color: var(--primary-light) !important;
+    background: var(--bg-surface2) !important;
+    color: var(--primary-light) !important;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--focus-ring) !important;
+    outline-offset: 2px;
+  }
+}
